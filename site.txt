@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Copa do Mundo PRO</title>
+
+<style>
+:root {
+  --bg:#fff;
+  --text:#111;
+  --card:#eee;
+}
+
+body.dark {
+  --bg:#121212;
+  --text:#fff;
+  --card:#1e1e1e;
+}
+
+body {
+  font-family: Arial;
+  background:var(--bg);
+  color:var(--text);
+  padding:20px;
+}
+
+h1,h2 { text-align:center; }
+
+button {
+  padding:10px;
+  margin:10px;
+  cursor:pointer;
+}
+
+.grupo {
+  background:var(--card);
+  margin:10px;
+  padding:10px;
+  border-radius:10px;
+}
+
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+}
+
+table {
+  width:100%;
+}
+
+td,th {
+  padding:5px;
+  text-align:center;
+}
+
+.bold {
+  font-weight:bold;
+}
+</style>
+</head>
+
+<body>
+
+<h1>🏆 Copa do Mundo PRO</h1>
+
+<center>
+<button onclick="toggleTheme()">🌙 Tema</button>
+<button onclick="simular()">⚽ Simular Copa</button>
+</center>
+
+<h2>Fase de Grupos</h2>
+<div id="grupos" class="grid"></div>
+
+<h2>Mata-Mata</h2>
+<div id="mata"></div>
+
+<script>
+
+const grupos = {
+A:["Brasil","Holanda","Senegal","Canadá"],
+B:["Inglaterra","EUA","Irã","Gales"],
+C:["Argentina","México","Polônia","Arábia"],
+D:["França","Dinamarca","Tunísia","Austrália"],
+E:["Espanha","Alemanha","Japão","Costa Rica"],
+F:["Bélgica","Croácia","Marrocos","Canadá"],
+G:["Portugal","Uruguai","Coreia","Gana"],
+H:["Suíça","Sérvia","Camarões","Equador"]
+};
+
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+function criarTabela(times){
+  return times.map(t=>({
+    nome:t,
+    pts:0,
+    sg:0,
+    v:0
+  }));
+}
+
+function jogo(t1,t2){
+  let g1 = Math.floor(Math.random()*5);
+  let g2 = Math.floor(Math.random()*5);
+
+  let p1=0,p2=0;
+
+  if(g1>g2){ p1=3; }
+  else if(g2>g1){ p2=3; }
+  else { p1=p2=1; }
+
+  return {g1,g2,p1,p2};
+}
+
+function renderGrupos(dados){
+  let container = document.getElementById("grupos");
+  container.innerHTML="";
+
+  for(let g in dados){
+    let div = document.createElement("div");
+    div.className="grupo";
+
+    let html = `<h3>Grupo ${g}</h3><table>
+    <tr><th>Time</th><th>Pts</th><th>SG</th><th>V</th></tr>`;
+
+    dados[g].sort((a,b)=>b.pts-b.pts || b.sg-a.sg);
+
+    dados[g].forEach((t,i)=>{
+      html += `<tr class="${i<2?'bold':''}">
+        <td>${t.nome}</td>
+        <td>${t.pts}</td>
+        <td>${t.sg}</td>
+        <td>${t.v}</td>
+      </tr>`;
+    });
+
+    html += "</table>";
+    div.innerHTML = html;
+
+    container.appendChild(div);
+  }
+}
+
+function simular(){
+  let dados = {};
+  let classificados = [];
+
+  for(let g in grupos){
+    let tabela = criarTabela(grupos[g]);
+
+    // todos contra todos
+    for(let i=0;i<4;i++){
+      for(let j=i+1;j<4;j++){
+
+        let r = jogo(tabela[i],tabela[j]);
+
+        tabela[i].pts += r.p1;
+        tabela[j].pts += r.p2;
+
+        tabela[i].sg += (r.g1 - r.g2);
+        tabela[j].sg += (r.g2 - r.g1);
+
+        if(r.g1>r.g2) tabela[i].v++;
+        if(r.g2>r.g1) tabela[j].v++;
+      }
+    }
+
+    tabela.sort((a,b)=>b.pts-b.pts || b.sg-a.sg);
+
+    classificados.push(tabela[0].nome);
+    classificados.push(tabela[1].nome);
+
+    dados[g]=tabela;
+  }
+
+  renderGrupos(dados);
+  mataMata(classificados);
+}
+
+function mataMata(times){
+  let div = document.getElementById("mata");
+  div.innerHTML="<h3>Oitavas</h3>";
+
+  function rodada(lista,titulo){
+    div.innerHTML += `<h3>${titulo}</h3>`;
+    let vencedores=[];
+
+    for(let i=0;i<lista.length;i+=2){
+      let g1 = Math.floor(Math.random()*5);
+      let g2 = Math.floor(Math.random()*5);
+
+      let winner = g1>=g2 ? lista[i] : lista[i+1];
+
+      div.innerHTML += `<p>${lista[i]} ${g1} x ${g2} ${lista[i+1]} → <b>${winner}</b></p>`;
+      vencedores.push(winner);
+    }
+
+    return vencedores;
+  }
+
+  let q = rodada(times,"Oitavas");
+  let s = rodada(q,"Quartas");
+  let f = rodada(s,"Semifinal");
+
+  let g1 = Math.floor(Math.random()*5);
+  let g2 = Math.floor(Math.random()*5);
+  let campeao = g1>=g2 ? f[0] : f[1];
+
+  div.innerHTML += `<h3>Final</h3>
+  <p>${f[0]} ${g1} x ${g2} ${f[1]}</p>
+  <h2>🏆 Campeão: ${campeao}</h2>`;
+}
+
+</script>
+
+</body>
+</html>
