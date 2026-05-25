@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Copa do Mundo Simulador</title>
+
+<style>
+  :root {
+    --bg: #fff;
+    --text: #111;
+    --card: #eee;
+  }
+
+  body.dark {
+    --bg: #121212;
+    --text: #fff;
+    --card: #1f1f1f;
+  }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: Arial;
+    padding: 20px;
+    transition: 0.3s;
+  }
+
+  h1, h2 {
+    text-align: center;
+  }
+
+  button {
+    padding: 10px;
+    margin: 10px;
+    cursor: pointer;
+  }
+
+  .grupo {
+    background: var(--card);
+    padding: 10px;
+    border-radius: 10px;
+    margin: 10px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px,1fr));
+  }
+
+  .bracket {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+    margin-top: 30px;
+  }
+
+  select {
+    width: 100%;
+    margin: 5px 0;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🏆 Simulador Copa do Mundo</h1>
+
+<center>
+<button onclick="toggleTheme()">🌙 Tema</button>
+<button onclick="simularGrupos()">⚽ Simular Grupos</button>
+</center>
+
+<h2>🌍 Fase de Grupos</h2>
+<div id="grupos" class="grid"></div>
+
+<h2>🔥 Mata-Mata</h2>
+<div class="bracket">
+
+<div>
+<h3>Oitavas</h3>
+<div id="oitavas"></div>
+</div>
+
+<div>
+<h3>Quartas</h3>
+<div id="quartas"></div>
+</div>
+
+<div>
+<h3>Semi</h3>
+<div id="semi"></div>
+</div>
+
+<div>
+<h3>Final</h3>
+<div id="final"></div>
+<h2 id="campeao"></h2>
+</div>
+
+</div>
+
+<script>
+
+// 32 TIMES (base Copa padrão FIFA)
+const grupos = {
+A: ["Brasil","Holanda","Senegal","Canadá"],
+B: ["Inglaterra","EUA","Irã","País de Gales"],
+C: ["Argentina","Polônia","México","Arábia"],
+D: ["França","Dinamarca","Tunísia","Austrália"],
+E: ["Espanha","Alemanha","Japão","Costa Rica"],
+F: ["Bélgica","Croácia","Marrocos","Canadá"],
+G: ["Portugal","Uruguai","Coreia","Gana"],
+H: ["Uruguai","Suíça","Sérvia","Camarões"]
+};
+
+function toggleTheme(){
+  document.body.classList.toggle("dark");
+}
+
+// mostrar grupos
+function renderGrupos(){
+  const container = document.getElementById("grupos");
+  container.innerHTML="";
+
+  for(let g in grupos){
+    let div = document.createElement("div");
+    div.className="grupo";
+
+    div.innerHTML = `<h3>Grupo ${g}</h3>`;
+
+    grupos[g].forEach(t=>{
+      div.innerHTML += `<div>${t} - 0 pts</div>`;
+    });
+
+    container.appendChild(div);
+  }
+}
+
+renderGrupos();
+
+// simulação
+function simularGrupos(){
+  let classificados = [];
+
+  for(let g in grupos){
+    let tabela = grupos[g].map(t=>({
+      nome:t,
+      pts: Math.floor(Math.random()*9)
+    }));
+
+    tabela.sort((a,b)=>b.pts-a.pts);
+
+    classificados.push(tabela[0].nome);
+    classificados.push(tabela[1].nome);
+  }
+
+  gerarOitavas(classificados);
+}
+
+// OITAVAS
+function gerarOitavas(times){
+  let oitavas = document.getElementById("oitavas");
+  oitavas.innerHTML="";
+
+  let vencedores = [];
+
+  for(let i=0;i<times.length;i+=2){
+    let vencedor = Math.random()>0.5 ? times[i] : times[i+1];
+    vencedores.push(vencedor);
+
+    oitavas.innerHTML += `<div>${times[i]} X ${times[i+1]} → ${vencedor}</div>`;
+  }
+
+  gerarQuartas(vencedores);
+}
+
+// QUARTAS
+function gerarQuartas(times){
+  let quartas = document.getElementById("quartas");
+  quartas.innerHTML="";
+
+  let vencedores = [];
+
+  for(let i=0;i<times.length;i+=2){
+    let vencedor = Math.random()>0.5 ? times[i] : times[i+1];
+    vencedores.push(vencedor);
+
+    quartas.innerHTML += `<div>${times[i]} X ${times[i+1]} → ${vencedor}</div>`;
+  }
+
+  gerarSemi(vencedores);
+}
+
+// SEMI
+function gerarSemi(times){
+  let semi = document.getElementById("semi");
+  semi.innerHTML="";
+
+  let vencedores = [];
+
+  for(let i=0;i<times.length;i+=2){
+    let vencedor = Math.random()>0.5 ? times[i] : times[i+1];
+    vencedores.push(vencedor);
+
+    semi.innerHTML += `<div>${times[i]} X ${times[i+1]} → ${vencedor}</div>`;
+  }
+
+  gerarFinal(vencedores);
+}
+
+// FINAL
+function gerarFinal(times){
+  let finalDiv = document.getElementById("final");
+  finalDiv.innerHTML="";
+
+  let campeao = Math.random()>0.5 ? times[0] : times[1];
+
+  finalDiv.innerHTML = `${times[0]} X ${times[1]}`;
+  document.getElementById("campeao").innerText = "🏆 " + campeao;
+}
+
+</script>
+
+</body>
+</html>
